@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <meta name="description" content="CrossFit proqramlarını aç, raundlarını işarələ və məşq nəticələrini saxla.">
+  <title>Məşq dəftəri · CrossFit</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="plans.js" defer></script>
+  <script src="catalog.js" defer></script>
+  <script src="engine.js" defer></script>
+  <script src="coach.js" defer></script>
+  <script src="views.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v15H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1Zm-1 13h16M8 8h8m-8 4h6"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-stopwatch" viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M10 2h4m-2 5V2m0 9v3l2 2m4-9 2-2"/></symbol>
+    <symbol id="i-layer" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zm-9 9 9 5 9-5m-18 4 9 5 9-5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16M9 5v4m6 1v4m-5 1v4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 7l2-2a4 4 0 0 1 6 6l-3 3m-1 3-2 2a4 4 0 0 1-6-6l3-3m0 5 6-6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-weight" viewBox="0 0 24 24"><path d="M3 10v4m4-7v10m10-10v10m4-7v4M7 12h10"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4m4-4H7a4 4 0 0 0-4 4m4 12-4-4 4-4m-4 4h14a4 4 0 0 0 4-4"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm6 11v-7h6v7"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15v-3m5 3V8m5 7v-4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="brand" href="#ana"><span class="brand-icon"><svg aria-hidden="true"><use href="#i-bolt"></use></svg></span><span>Məşq dəftəri</span></a>
+      <button type="button" id="install-site" class="button ghost" data-action="install" hidden>Quraşdır</button>
+      <a class="profile" href="#parametrler" aria-label="Parametrlər"><span class="avatar"><svg aria-hidden="true"><use href="#i-user"></use></svg></span><span>Profil</span></a>
+    </div>
+    <nav class="nav-shell" aria-label="Əsas menyu">
+      <a href="#ana" data-view="ana"><svg aria-hidden="true"><use href="#i-home"></use></svg><span>Ana səhifə</span></a>
+      <a href="#mesq" data-view="mesq"><svg aria-hidden="true"><use href="#i-play"></use></svg><span>Bugünkü məşq</span></a>
+      <a href="#proqramlar" data-view="proqramlar"><svg aria-hidden="true"><use href="#i-book"></use></svg><span>Proqram kitabxanası</span></a>
+      <a href="#mesqci" data-view="mesqci"><svg aria-hidden="true"><use href="#i-user"></use></svg><span>Mənim məşqçim</span></a>
+      <a href="#ai" data-view="ai"><svg aria-hidden="true"><use href="#i-bolt"></use></svg><span>AI məşqçi</span></a>
+      <a href="#hereketler" data-view="hereketler"><svg aria-hidden="true"><use href="#i-grid"></use></svg><span>Hərəkətlər</span></a>
+      <a href="#tarixce" data-view="tarixce"><svg aria-hidden="true"><use href="#i-history"></use></svg><span>Məşq tarixçəsi</span></a>
+      <a href="#statistika" data-view="statistika"><svg aria-hidden="true"><use href="#i-chart"></use></svg><span>Statistika</span></a>
+      <a href="#avadanliq" data-view="avadanliq"><svg aria-hidden="true"><use href="#i-weight"></use></svg><span>Avadanlıqlar</span></a>
+      <a href="#parametrler" data-view="parametrler"><svg aria-hidden="true"><use href="#i-sliders"></use></svg><span>Parametrlər</span></a>
+    </nav>
+  </header>
+  <main id="app" class="container"></main>
+  <noscript>Bu tətbiq üçün JavaScript aktiv olmalıdır.</noscript>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <footer class="footer container"><span>Məşq dəftəri</span><span>Məlumatlar bu brauzerdə saxlanılır.</span></footer>
+</body>
+</html>
