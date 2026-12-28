@@ -1,4 +1,4 @@
-const OFFLINE_VERSION = "0c8251e039686957";
+const OFFLINE_VERSION = "village-20261228-1";
 const OFFLINE_FILES = [
   "app.js",
   "assets/accessory-1.webp",

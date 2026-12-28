@@ -2,7 +2,7 @@
 
 const MUSCLES = {chest:"Sinə", shoulders:"Çiyinlər", biceps:"Biseps", triceps:"Triseps", back:"Kürək", lowerback:"Bel", core:"Qarın və gövdə", quads:"Ön bud", hamstrings:"Arxa bud", glutes:"Omba", calves:"Baldır", grip:"Tutma və ön qol"};
 const GEAR = {bar:"Barbell", db:"Dumbbell", plate:"Weight Plate", kb:"Kettlebell", bench:"Bench", bag:"Boxing Bag", band:"Resistance Band", pull:"Pull-up Bar"};
-const PLACES = {gym:"İdman zalı",home:"Ev",region:"Rayon",outside:"Açıq hava"};
+const PLACES = {gym:"İdman zalı",home:"Ev",region:"Rayon",village:"Kənddə məşq",outside:"Açıq hava"};
 const difficulties = ["","Yüngül","Orta","Çətin"];
 const cardioLabels = ["","Az","Orta","Yüksək"];
 const FAMILIES = {

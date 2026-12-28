@@ -20,8 +20,8 @@ const SPLITS = {
   chest:{title:"Sinə · Qarın · Biseps",muscles:[["chest"],["core"],["biceps"],["chest"],["core"],["biceps"]]},
   back:{title:"Kürək · Ayaq · Biseps və triseps",muscles:[["back"],["quads"],["biceps"],["glutes","hamstrings"],["back"],["triceps"]]}
 };
-const GEAR_PRESETS = {none:[],basic:["bar","db","kb"],full:Object.keys(GEAR)};
-const GEAR_MODES = {none:"Avadanlıqsız ev məşqi",basic:"Ştanq · Qantel · Girya",full:"Tam təchizatlı zal"};
+const GEAR_PRESETS = {none:[],basic:["bar","db","kb"],village:["bar","db","kb","plate"],full:Object.keys(GEAR)};
+const GEAR_MODES = {none:"Avadanlıqsız ev məşqi",basic:"Ştanq · Qantel · Girya",village:"Kənddə məşq · 5-i 1-də dəst",full:"Tam təchizatlı zal"};
 const CURRENT_KEY = "mesq-defteri-v2";
 const LEGACY_KEY = "mesq-defteri-v1";
 const clone = value => structuredClone(value);
@@ -83,7 +83,7 @@ const DEFAULT_PROFILE = {
 
 function emptyState() {
   return {version:2,selected:BASE_PLANS[0].id,plans:{},history:[],active:null,profile:clone(DEFAULT_PROFILE),
-    equipment:{gym:clone(GEAR_PRESETS.full),home:[],region:clone(GEAR_PRESETS.basic),outside:[]},place:"home",revision:0};
+    equipment:{gym:clone(GEAR_PRESETS.full),home:[],region:clone(GEAR_PRESETS.basic),village:clone(GEAR_PRESETS.village),outside:[]},place:"home",revision:0};
 }
 function allPlans(state) {
   return [...new Map([...BASE_PLANS,...COACH_PLANS,...HOME_PLANS,...Object.values(state.plans)].map(plan=>[plan.id,plan])).values()];
@@ -181,7 +181,10 @@ function legacyState(saved) {
 function readState() {
   try {
     const current=JSON.parse(localStorage.getItem(CURRENT_KEY));
-    if (current?.version===2 && current.plans && Array.isArray(current.history)) return current;
+    if (current?.version===2 && current.plans && Array.isArray(current.history)) {
+      current.equipment={...emptyState().equipment,...current.equipment};
+      return current;
+    }
     return legacyState(JSON.parse(localStorage.getItem(LEGACY_KEY)));
   } catch {return emptyState();}
 }
@@ -210,7 +213,7 @@ function normalizeBackup(raw) {
       rating:record.rating==null?null:integerIn(record.rating,1,5),fatigue:record.fatigue==null?null:integerIn(record.fatigue,1,5),
       weight:record.weight==null?null:numberIn(record.weight,20,400),legacy:!!record.legacy,completed:record.completed!==false}];
   });
-  for (const key of Object.keys(PLACES)) clean.equipment[key]=Object.keys(GEAR).filter(gear=>source.equipment?.[key]?.includes(gear));
+  for (const key of Object.keys(PLACES)) if (key!=="village" || Array.isArray(source.equipment?.[key])) clean.equipment[key]=Object.keys(GEAR).filter(gear=>source.equipment?.[key]?.includes(gear));
   clean.place=Object.hasOwn(PLACES,source.place)?source.place:"home";
   clean.selected=allPlans(clean).some(plan=>plan.id===source.selected)?source.selected:BASE_PLANS[0].id;
   const p=source.profile??{};

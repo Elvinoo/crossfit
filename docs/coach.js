@@ -107,10 +107,25 @@ function generateWorkout(state,prompt,chosenGear=null,now=Date.now(),random=Math
   const request=requestParts(prompt);
   const {text,requestedMinutes,blocks,coach,replacement}=request;
   if (emergency(prompt)) return {safety:true};
-  const location=/rayon/.test(text)?"region":/zal/.test(text)?"gym":/aciq hava|colde/.test(text)?"outside":/\bev(de)?\b/.test(text)?"home":state.place;
-  const gear=explicitGear(text)??chosenGear??state.equipment[location];
+  const location=/\bkend(de|deyem|deyam|deki)?\b/.test(text)?"village":/rayon/.test(text)?"region":/zal/.test(text)?"gym":/aciq hava|colde/.test(text)?"outside":/\bev(de)?\b/.test(text)?"home":state.place;
+  let gear=explicitGear(text)??chosenGear??state.equipment[location]??[];
+  const village=location==="village";
+  let villageMode="";
+  if (village) {
+    const modes=["db","bar","kb","plate"].filter(item=>gear.includes(item));
+    const requestedMoves=mentionedMoves(text);
+    const wantedMove=replacement?requestedMoves.at(-1):requestedMoves[0];
+    const requestedMode=wantedMove?.gear.find(item=>modes.includes(item));
+    const lastMode=state.history.find(item=>item.plan?.placeContext==="village")?.plan?.gearContext?.[0];
+    const mainModes=modes.filter(item=>item==="db"||item==="bar");
+    const pool=mainModes.length?mainModes:modes;
+    const preferred=pool.filter(item=>item!==lastMode);
+    const options=preferred.length?preferred:pool;
+    villageMode=requestedMode??options[Math.floor(random()*options.length)]??"";
+    gear=villageMode?[villageMode]:[];
+  }
   const history=loadAnalysis(state,now);
-  const available=move=>move.gear.every(item=>gear.includes(item)) && move.id!=="plate-around";
+  const available=move=>move.gear.every(item=>gear.includes(item)) && move.id!=="plate-around" && (!village || !["renegade"].includes(move.id));
   const tired=history.fatigue>=4||history.rest<20;
   const [from,to]=replacement?mentionedMoves(text):[];
   if (to && !available(to)) return {error:to.name+" üçün lazımi avadanlıq seçilməyib."};
@@ -192,6 +207,11 @@ function generateWorkout(state,prompt,chosenGear=null,now=Date.now(),random=Math
     const next=pick(EXERCISES[selected[0].exercise].primary,"",candidates.filter(move=>move.cardio===3).map(move=>move.id));
     selected[0]=suggestedStep(next,history,category);
   }
+  if (villageMode) {
+    // This convertible set shares all plates. Keep every loaded movement at one conservative setting.
+    const fixedWeight={bar:10,db:5,kb:6,plate:5}[villageMode];
+    for (const row of selected) if (EXERCISES[row.exercise].gear.includes(villageMode)) row.weight=fixedWeight;
+  }
   const target=integerIn(requestedMinutes??state.profile.duration,15,90,45);
   const warmup=300;
   const cooldown=300;
@@ -206,6 +226,7 @@ function generateWorkout(state,prompt,chosenGear=null,now=Date.now(),random=Math
   const work=format==="EMOM"&&!adjustment?integerIn(activeSec/(selected.length*blockCount),30,120,60):adjustment?source.work:defaults.work;
   const timeLimit=format==="AMRAP"?activeSec:format==="For Time"?activeSec:0;
   const notes=[PLACES[location]??"Seçilmiş şərait",gear.length?gear.map(item=>GEAR[item]).join(" · "):"Avadanlıqsız",
+    village?(villageMode?"Bütün məşqdə bir quruluş və eyni çəki. Qıfılları və dəstin icazə verilən yükünü yoxla, çəkini imkanına uyğun redaktə et.":"Avadanlıqsız kənd məşqi"):"",
     history.rest<20?"Son məşqdən 20 saat keçməyib":"",tired?"Yük azaldılıb":"",coach?"Məşqçi proqramının blok quruluşu nümunə götürülüb":""].filter(Boolean).join(" · ");
   const plan=safePlan({...source,id:id(),title:split!=="full"?SPLITS[split].title:category==="Full Body"?"Bütün bədən məşqi":category,origin:"generated",category,format,target,
     blocks:blockCount,steps:selected,warmup,cooldown,rest:baseRest,work,intervalRest,limit:timeLimit,archive:false,image:selected.map(row=>EXERCISES[row.exercise].image).find(Boolean)??"",

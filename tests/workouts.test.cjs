@@ -175,3 +175,25 @@ test("All catalog records are valid and referenced illustrations exist",()=>{
   `);
   for(const name of assets) assert.ok(existsSync(resolve(base,"assets",name+".webp")),name);
 });
+
+ test("Village convertible set uses a single setup and weight, including pyramid rounds",()=>{
+  check(`
+    const state=emptyState();
+    state.place="village";
+    assert.equal(state.equipment.village.join(","),"bar,db,kb,plate");
+    for (const random of [0,.3,.6,.9]) for (const split of Object.values(SPLITS)) {
+      const {plan}=generateWorkout(state,split.title+" 4 piramida bloku",null,100000,()=>random);
+      assert.ok(plan);
+      assert.equal(plan.placeContext,"village");
+      assert.ok(exerciseGear(plan.steps).length<=1);
+      assert.ok(new Set(plan.steps.filter(row=>row.weight>0).map(row=>row.weight)).size<=1);
+      assert.equal(unsafeSequence(plan),false);
+    }
+    const explicit=generateWorkout(state,"Kənddə yalnız qantel ilə 4 blok",null,100000,()=>.5).plan;
+    assert.ok(exerciseGear(explicit.steps).every(gear=>gear==="db"));
+    const noGear=generateWorkout(state,"Kənddə avadanlıqsız",null,100000,()=>.5).plan;
+    assert.equal(exerciseGear(noGear.steps).length,0);
+    const old=emptyState(); delete old.equipment.village;
+    assert.equal(normalizeBackup(old).equipment.village.join(","),GEAR_PRESETS.village.join(","));
+  `);
+});

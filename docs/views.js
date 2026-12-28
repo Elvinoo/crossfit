@@ -171,6 +171,7 @@ function generatorView() {
     '<label>Məşq bölgüsü<select name="split">'+Object.entries(SPLITS).map(([key,item])=>option(key,item.title,ui.split===key)).join("")+'</select></label>'+
     '<label>Bu gün hansı məşqi istəyirsən?<textarea name="prompt" rows="4" maxlength="450" placeholder="Bu gün sinə və kürək yönümlü 45 dəqiqəlik məşq hazırla.">'+h(ui.prompt)+'</textarea></label>'+
     '<fieldset><legend>Avadanlıq</legend>'+presetButtons(ui.generatorGear,"generator-gear")+
+    '<p class="muted">Kənddə məşq: birləşən qantel-ştanq dəsti üçün bir quruluş, eyni çəki; bloklar arasında söküb-yığma yoxdur.</p>'+
     '<label>Və ya saxlanmış şərait<select name="place">'+Object.entries(PLACES).map(([key,name])=>option(key,name,key===ui.generatorPlace)).join("")+'</select></label></fieldset>'+
     '<label>Bugünkü yorğunluq<select name="fatigue">'+scaleOptions(state.profile.fatigue)+'</select></label>'+
     '<button type="submit" class="button primary">'+icon("bolt")+' Məşq hazırla</button></form>'+

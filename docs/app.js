@@ -383,7 +383,7 @@ function saveGenerator(form,fields) {
   persist();
   const split=ui.split==="full"?"":SPLITS[ui.split].title+". ";
   const recent=ui.generated?[ui.generated.steps.map(row=>row.exercise).join(",")]:[];
-  const presetPlace={none:"home",basic:"region",full:"gym"}[ui.generatorGear];
+  const presetPlace={none:"home",basic:"region",village:"village",full:"gym"}[ui.generatorGear];
   const result=generateWorkout({...state,place:presetPlace??ui.generatorPlace},split+ui.prompt,GEAR_PRESETS[ui.generatorGear]??null,Date.now(),Math.random,recent);
   ui.generated=result.plan??null;
   ui.safety=!!result.safety;
@@ -430,7 +430,7 @@ async function selectBackup(file) {
 }
 function pickGearPreset(key) {
   if (!Object.hasOwn(GEAR_PRESETS,key)) return;
-  const place=key==="none"?"home":key==="full"?"gym":"region";
+  const place=key==="none"?"home":key==="full"?"gym":key==="village"?"village":"region";
   state.equipment[place]=clone(GEAR_PRESETS[key]);
   state.place=place;
   ui.generatorPlace=place;
