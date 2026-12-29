@@ -6,7 +6,7 @@ const toast = document.querySelector("#toast");
 const state = readState();
 const ui = {
   libraryFilter:"all",onlyGear:false,exerciseSearch:"",exerciseGear:"",muscle:"",
-  split:"full",prompt:"",generatorPlace:state.place,generatorGear:"",generated:null,generatorFeedback:"",
+  split:"full",focusMuscles:[],prompt:"",generatorPlace:state.place,generatorGear:"",generated:null,generatorFeedback:"",
   calendarMode:"week",calendarOffset:0,offlineStatus:"Oflayn rejim yoxlanılır."
 };
 let toastTimeout;
@@ -378,13 +378,15 @@ function saveReplacement(form,fields) {
 function saveGenerator(form,fields) {
   ui.prompt=String(fields.get("prompt")).slice(0,450);
   ui.split=String(fields.get("split"));
+  ui.focusMuscles=[...new Set(fields.getAll("focus-muscle"))].filter(key=>Object.hasOwn(FOCUS_CHOICES,key)).slice(0,3);
   ui.generatorPlace=String(fields.get("place"));
   state.profile.fatigue=Number(fields.get("fatigue"));
   persist();
-  const split=ui.split==="full"?"":SPLITS[ui.split].title+". ";
+  const split=["full","custom"].includes(ui.split)?"":SPLITS[ui.split].title+". ";
+  if (ui.split==="custom"&&!ui.focusMuscles.length) {ui.generated=null;ui.safety=false;ui.generatorFeedback="Ən azı bir əzələ qrupu seç.";render();return;}
   const recent=ui.generated?[ui.generated.steps.map(row=>row.exercise).join(",")]:[];
   const presetPlace={none:"home",basic:"region",village:"village",full:"gym"}[ui.generatorGear];
-  const result=generateWorkout({...state,place:presetPlace??ui.generatorPlace},split+ui.prompt,GEAR_PRESETS[ui.generatorGear]??null,Date.now(),Math.random,recent);
+  const result=generateWorkout({...state,place:presetPlace??ui.generatorPlace},split+ui.prompt,GEAR_PRESETS[ui.generatorGear]??null,Date.now(),Math.random,recent,ui.split==="custom"?ui.focusMuscles:[]);
   ui.generated=result.plan??null;
   ui.safety=!!result.safety;
   ui.generatorFeedback=result.safety?"Məşqi dayandır və intensiv məşqə başlama. Sinə ağrısı, yeni və ya ağır nəfəs darlığı kimi əlamətlərdə təcili tibbi yardım çağır.":result.error??"";
@@ -502,7 +504,7 @@ document.addEventListener("click",event=>{
     renderEditor({focus:action==="step-add"?"add":"none"});
   }
   else if (action==="split") {
-    ui.split=choice;ui.prompt="";ui.generated=null;ui.generatorFeedback="";
+    ui.split=choice;ui.focusMuscles=[];ui.prompt="";ui.generated=null;ui.generatorFeedback="";
     ui.generatorPlace=state.place;ui.generatorGear="";
     navigate("ai");
   }
@@ -578,6 +580,18 @@ document.addEventListener("change",event=>{
     weight.readOnly=!move.gear.length;
     weight.value=weight.readOnly?0:
       (plan.steps[index].exercise===move.id?plan.steps[index].weight:BASE_PLANS.flatMap(item=>item.steps).find(row=>row.exercise===move.id)?.weight??0);
+  }
+  if (field.form?.id==="generator-form" && field.name==="split") {
+    ui.split=field.value;
+    field.form.querySelector(".focus-picker").hidden=field.value!=="custom";
+  }
+  if (field.form?.id==="generator-form" && field.name==="focus-muscle") {
+    const boxes=[...field.form.querySelectorAll('[name="focus-muscle"]')];
+    const checked=boxes.filter(item=>item.checked);
+    if (checked.length>3) field.checked=false;
+    ui.focusMuscles=boxes.filter(item=>item.checked).map(item=>item.value);
+    for (const item of boxes) item.disabled=!item.checked&&ui.focusMuscles.length>=3;
+    field.form.querySelector("[data-focus-count]").textContent=ui.focusMuscles.length+" / 3 seçilib";
   }
   if (field.name==="place"&&field.form?.id==="generator-form") {
     ui.generatorGear="";

@@ -197,3 +197,20 @@ test("All catalog records are valid and referenced illustrations exist",()=>{
     assert.equal(normalizeBackup(old).equipment.village.join(","),GEAR_PRESETS.village.join(","));
   `);
 });
+
+ test("Custom muscle selection targets each selected group and preserves village setup",()=>{
+  check(`
+    const state=emptyState();
+    state.place="village";
+    for (const focus of [["chest","back"],["shoulders","back"],["chest","core","biceps"],["quads","shoulders","triceps"]]) for (const random of [0,.3,.7,.99]) {
+      const result=generateWorkout(state,"4 piramida bloku",null,100000,()=>random,[],focus);
+      assert.ok(result.plan, result.error);
+      assert.equal(result.plan.title,focus.map(key=>FOCUS_CHOICES[key]).join(" · "));
+      for(const key of focus) assert.ok(result.plan.steps.some(row=>EXERCISES[row.exercise].primary.includes(key)),key);
+      assert.ok(exerciseGear(result.plan.steps).length<=1);
+      assert.ok(new Set(result.plan.steps.filter(row=>row.weight>0).map(row=>row.weight)).size<=1);
+    }
+    const gym=generateWorkout({...state,place:"gym"},"",null,100000,()=>.4,[],["chest","back"]).plan;
+    assert.equal(gym.title,"Sinə · Kürək");
+  `);
+});

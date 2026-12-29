@@ -16,10 +16,12 @@ const CATEGORIES = ["Evdə məşqlər","Avadanlıqsız məşqlər","Full Body","
 const SOURCETYPES = {saved:"Saxlanmış proqram",coach:"Şəxsi məşqçimin proqramları",own:"Mənim yaratdığım proqramlar",generated:"Qayda əsaslı generator",ai:"AI tərəfindən yaradılmış proqramlar",external:"Məşhur məşqçilər və rəsmi mənbələr"};
 const SPLITS = {
   full:{title:"Full Body",muscles:null},
+  custom:{title:"Öz bölgünü seç",muscles:null},
   legs:{title:"Çiyin · Ayaq · Triseps",muscles:[["shoulders"],["quads"],["triceps"],["glutes","hamstrings"],["shoulders"],["triceps"]]},
   chest:{title:"Sinə · Qarın · Biseps",muscles:[["chest"],["core"],["biceps"],["chest"],["core"],["biceps"]]},
   back:{title:"Kürək · Ayaq · Biseps və triseps",muscles:[["back"],["quads"],["biceps"],["glutes","hamstrings"],["back"],["triceps"]]}
 };
+const FOCUS_CHOICES = {chest:"Sinə",back:"Kürək",shoulders:"Çiyin",quads:"Ayaq",biceps:"Biseps",triceps:"Triseps",core:"Qarın",glutes:"Omba",hamstrings:"Arxa bud",calves:"Baldır"};
 const GEAR_PRESETS = {none:[],basic:["bar","db","kb"],village:["bar","db","kb","plate"],full:Object.keys(GEAR)};
 const GEAR_MODES = {none:"Avadanlıqsız ev məşqi",basic:"Ştanq · Qantel · Girya",village:"Kənddə məşq · 5-i 1-də dəst",full:"Tam təchizatlı zal"};
 const CURRENT_KEY = "mesq-defteri-v2";

@@ -348,3 +348,5 @@ table thead{color:var(--muted)}
  nav.nav-shell a{padding-inline:2px;font-size:.8125rem;gap:5px}
  nav.nav-shell svg{width:15px;height:15px}
 }
+
+.focus-picker[hidden]{display:none}.focus-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.focus-chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:10px;min-height:44px;cursor:pointer}.focus-chip:has(input:checked){border-color:#a7673f;background:#35281f;color:var(--accent)}.focus-chip:has(input:disabled){opacity:.48;cursor:not-allowed}.focus-chip input{width:18px;height:18px;flex:none;accent-color:var(--accent)}

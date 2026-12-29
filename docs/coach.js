@@ -103,7 +103,8 @@ function requestParts(prompt) {
   const blocks=text.match(/(\d{1,2})\s*(?:(?:piramida|pyramid)\s*)?(?:blok|raund|round)/)?.[1];
   return {text,requestedMinutes,blocks,coach:/muellim|mesqci.*son|coach/.test(text),replacement:/evez|replace|deyis/.test(text)};
 }
-function generateWorkout(state,prompt,chosenGear=null,now=Date.now(),random=Math.random,avoid=[]) {
+function generateWorkout(state,prompt,chosenGear=null,now=Date.now(),random=Math.random,avoid=[],chosenMuscles=[]) {
+  const custom=[...new Set(chosenMuscles)].filter(key=>Object.hasOwn(FOCUS_CHOICES,key)).slice(0,3);
   const request=requestParts(prompt);
   const {text,requestedMinutes,blocks,coach,replacement}=request;
   if (emergency(prompt)) return {safety:true};
@@ -130,12 +131,12 @@ function generateWorkout(state,prompt,chosenGear=null,now=Date.now(),random=Math
   const [from,to]=replacement?mentionedMoves(text):[];
   if (to && !available(to)) return {error:to.name+" üçün lazımi avadanlıq seçilməyib."};
   const source=findPlan(state);
-  const adjustment=Boolean(replacement||requestedMinutes&&!coach&&/bu (mesq|proqram)/.test(text));
+  const adjustment=Boolean(replacement||!custom.length&&requestedMinutes&&!coach&&/bu (mesq|proqram)/.test(text));
   if (replacement&&!from) return {error:"Əvəz ediləcək hərəkətin ingiliscə adını yaz."};
   const split = /ciyin.*ayaq.*triseps|triseps.*ciyin.*ayaq/.test(text)?"legs":
     /sine.*(qarin|garin).*biseps|biseps.*sine.*(qarin|garin)/.test(text)?"chest":
     /kurek.*ayaq.*(biseps|triseps)|ayaq.*kurek.*(biseps|triseps)/.test(text)?"back":"full";
-  const category=adjustment?source.category:split==="chest"?"Upper Body":split==="legs"?"Lower Body":split==="back"?"Full Body":classify(text);
+  const category=adjustment?source.category:custom.length?(custom.some(key=>["quads","glutes","hamstrings","calves"].includes(key))?(custom.every(key=>["quads","glutes","hamstrings","calves"].includes(key))?"Lower Body":"Full Body"):"Upper Body"):split==="chest"?"Upper Body":split==="legs"?"Lower Body":split==="back"?"Full Body":classify(text);
   const format=adjustment?source.format:assessFormat(text,coach);
   const candidates=exerciseEntries.filter(move=>available(move)&&move.id!=="burpee-push"&&move.family!=="mobility"&&
     move.id!==from?.id&&move.difficulty<=(tired?2:state.profile.level==="Başlanğıc"?1:3)&&
@@ -144,7 +145,11 @@ function generateWorkout(state,prompt,chosenGear=null,now=Date.now(),random=Math
   const wordMuscles = [["sine","chest"],["kurek","back"],["ciyin","shoulders"],["qarin|garin","core"],["biseps","biceps"],["triseps","triceps"],["ayaq","quads"]]
     .filter(([word])=>new RegExp("\\b(?:"+word+")\\b").test(text)).map(([,key])=>key);
   const freeFocus = wordMuscles.length ? Array.from({length:6},(_,i)=>i<4?[wordMuscles[i%wordMuscles.length]]:FOCUS[category][i]) : null;
-  const focus=SPLITS[split].muscles??freeFocus??FOCUS[category];
+  const focus=custom.length?Array.from({length:6},(_,i)=>[custom[i%custom.length]]):SPLITS[split].muscles??freeFocus??FOCUS[category];
+  if (custom.length && !adjustment) {
+    const missing=custom.filter(key=>!candidates.some(move=>move.primary.includes(key)));
+    if(missing.length) return {error:"Bu şəraitdə əsas əzələ kimi işlədən uyğun hərəkət tapılmadı: "+missing.map(key=>FOCUS_CHOICES[key]).join(", ")+". Avadanlığı və ya seçimi dəyiş."};
+  }
   const selected=[];
   const generatedRecent=allPlans(state).filter(plan=>plan.origin==="generated").slice(-5);
   const signatures=new Set([...generatedRecent.map(plan=>plan.steps.map(row=>row.exercise).join(",")),...avoid]);
@@ -182,10 +187,17 @@ function generateWorkout(state,prompt,chosenGear=null,now=Date.now(),random=Math
         const prototype=anchor?EXERCISES[anchor.steps[index].exercise]:null;
         const matched=index===0&&requested&&!replacement&&candidates.includes(requested)?requested:null;
         const family=prototype?.family??"";
-        const focusMuscles=category==="Full Body"&&prototype?prototype.primary:focus[index%focus.length];
+        const focusMuscles=!custom.length&&category==="Full Body"&&prototype?prototype.primary:focus[index%focus.length];
         const exclude=selected.map(row=>row.exercise);
         if (isBurpee(selected.at(-1)?.exercise)) exclude.push(...candidates.filter(move=>move.cardio===3).map(move=>move.id));
-        const move=matched??pick(focusMuscles,family,exclude);
+        let move;
+        if (custom.length) {
+          const cardio=index===iterations-1?candidates.filter(item=>["cardio","boxing"].includes(item.family)&&item.cardio>=2&&!exclude.includes(item.id)): [];
+          const primary=candidates.filter(item=>item.primary.some(key=>focusMuscles.includes(key)));
+          const fresh=primary.filter(item=>!exclude.includes(item.id));
+          const pool=cardio.length?cardio:fresh.length?fresh:primary;
+          move=pool.map(item=>[item,score(item,focusMuscles)]).sort((a,b)=>b[1]-a[1])[0]?.[0]??pick(focusMuscles,family,exclude);
+        } else move=matched??pick(focusMuscles,family,exclude);
         const row=suggestedStep(move,history,category);
         if (format==="Strength + Conditioning") row.segment=index<3?"strength":"conditioning";
         if (format==="Tabata") {row.unit="sec";row.perSide=false;row.count=20;}
@@ -207,6 +219,7 @@ function generateWorkout(state,prompt,chosenGear=null,now=Date.now(),random=Math
     const next=pick(EXERCISES[selected[0].exercise].primary,"",candidates.filter(move=>move.cardio===3).map(move=>move.id));
     selected[0]=suggestedStep(next,history,category);
   }
+  if (custom.length && !adjustment && custom.some(key=>!selected.some(row=>EXERCISES[row.exercise].primary.includes(key)))) return {error:"Seçilən əzələ qrupları bu formatda tam əhatə olunmur. Formatı və ya avadanlığı dəyiş."};
   if (villageMode) {
     // This convertible set shares all plates. Keep every loaded movement at one conservative setting.
     const fixedWeight={bar:10,db:5,kb:6,plate:5}[villageMode];
@@ -228,7 +241,7 @@ function generateWorkout(state,prompt,chosenGear=null,now=Date.now(),random=Math
   const notes=[PLACES[location]??"Seçilmiş şərait",gear.length?gear.map(item=>GEAR[item]).join(" · "):"Avadanlıqsız",
     village?(villageMode?"Bütün məşqdə bir quruluş və eyni çəki. Qıfılları və dəstin icazə verilən yükünü yoxla, çəkini imkanına uyğun redaktə et.":"Avadanlıqsız kənd məşqi"):"",
     history.rest<20?"Son məşqdən 20 saat keçməyib":"",tired?"Yük azaldılıb":"",coach?"Məşqçi proqramının blok quruluşu nümunə götürülüb":""].filter(Boolean).join(" · ");
-  const plan=safePlan({...source,id:id(),title:split!=="full"?SPLITS[split].title:category==="Full Body"?"Bütün bədən məşqi":category,origin:"generated",category,format,target,
+  const plan=safePlan({...source,id:id(),title:custom.length&&!adjustment?custom.map(key=>FOCUS_CHOICES[key]).join(" · "):split!=="full"?SPLITS[split].title:category==="Full Body"?"Bütün bədən məşqi":category,origin:"generated",category,format,target,
     blocks:blockCount,steps:selected,warmup,cooldown,rest:baseRest,work,intervalRest,limit:timeLimit,archive:false,image:selected.map(row=>EXERCISES[row.exercise].image).find(Boolean)??"",
     adaptation:notes,gearContext:gear,placeContext:location,intro:"Qayda əsaslı, orijinal məşq planı.",
     warmupText:"Rahat yeriş, çiyin dövrələri və bu proqramdakı hərəkətlərin çəkisiz, yavaş nümunələri.",cooldownText:"Tempi azaldaraq yeri və nəfəs ritmini rahatlaşdır."});

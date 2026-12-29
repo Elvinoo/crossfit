@@ -169,6 +169,9 @@ function generatorView() {
   return page("AI məşqçi","Qayda əsaslı generator · Mətn əmrləri və avadanlıq filtrləri")+
     '<div class="generator-grid"><section class="panel section-panel"><h2>Məşq yarat</h2><form id="generator-form" class="stack">'+
     '<label>Məşq bölgüsü<select name="split">'+Object.entries(SPLITS).map(([key,item])=>option(key,item.title,ui.split===key)).join("")+'</select></label>'+
+    '<fieldset class="focus-picker" '+(ui.split==="custom"?"":"hidden")+'><legend>Əzələ qrupları (1–3)</legend><div class="focus-options">'+
+    Object.entries(FOCUS_CHOICES).map(([key,label])=>'<label class="focus-chip"><input type="checkbox" name="focus-muscle" value="'+key+'" '+(ui.focusMuscles.includes(key)?"checked":ui.focusMuscles.length>=3?"disabled":"")+'><span>'+h(label)+'</span></label>').join("")+
+    '</div><p class="muted" data-focus-count>'+ui.focusMuscles.length+' / 3 seçilib</p></fieldset>'+
     '<label>Bu gün hansı məşqi istəyirsən?<textarea name="prompt" rows="4" maxlength="450" placeholder="Bu gün sinə və kürək yönümlü 45 dəqiqəlik məşq hazırla.">'+h(ui.prompt)+'</textarea></label>'+
     '<fieldset><legend>Avadanlıq</legend>'+presetButtons(ui.generatorGear,"generator-gear")+
     '<p class="muted">Kənddə məşq: birləşən qantel-ştanq dəsti üçün bir quruluş, eyni çəki; bloklar arasında söküb-yığma yoxdur.</p>'+
